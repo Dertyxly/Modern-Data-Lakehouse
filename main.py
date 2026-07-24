@@ -3,7 +3,7 @@ import requests
 
 from config import init_logging
 
-from database.queries import create_tables
+from database.queries import create_tables, get_max_user_id
 
 from etl.extract import extract_users
 from etl.transform import transform_users
@@ -17,7 +17,10 @@ def main():
 
         create_tables()
 
-        users = extract_users()
+        max_id = get_max_user_id()
+        logging.info(f'Current maximum ID in database: {max_id}')
+
+        users = extract_users(num_users=1000, start_id=max_id)
 
         df = transform_users(users)
 
