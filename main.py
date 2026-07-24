@@ -21,13 +21,13 @@ def main():
         max_id = get_max_user_id()
         logging.info(f'Current maximum ID in database: {max_id}')
 
-        users = extract_users(num_users=1000, start_id=max_id)
+        users = extract_users(num_users=10000, start_id=max_id)
 
         df = transform_users(users)
 
         df = validate_users(df)
 
-        load_users(df)
+        load_users(df, chunk_size=1000)
 
         logging.info('ETL finished successfully')
 
