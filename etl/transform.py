@@ -11,7 +11,9 @@ def transform_users(users):
                 'user_id',
                 'full_name',
                 'username',
-                'email'
+                'email',
+                'country',
+                'is_active'
             ]
         )
 
@@ -21,14 +23,26 @@ def transform_users(users):
         'id': 'user_id',
         'name': 'full_name',
         'username': 'username',
-        'email': 'email'
+        'email': 'email',
+        'country': 'country',
+        'is_active': 'is_active'
     })
 
-    df = df[['user_id', 'full_name', 'username', 'email']]
-
-    df['full_name'] = df['full_name'].str.strip()
+    df = df[['user_id', 'full_name', 'username', 'email', 'country', 'is_active']]
 
     df = df.drop_duplicates(subset=['user_id'])
+
+    initial_count = len(df)
+    df = df.dropna(subset=['country'])
+    dropped_count = initial_count - len(df)
+
+    if dropped_count > 0:
+        logging.warning(
+            f'Dropped {dropped_count} rows due to missing country (NULL VALIDATION)'
+        )
+
+    df['full_name'] = df['full_name'].str.strip()
+    df['country'] = df['country'].str.upper()
 
     logging.info(f'Prepared {len(df)} users')
 
