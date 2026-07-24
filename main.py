@@ -1,0 +1,38 @@
+import logging
+import requests
+
+from config import init_logging
+
+from database.queries import create_tables
+
+from etl.extract import extract_users
+from etl.transform import transform_users
+from etl.load import load_users
+
+def main():
+    init_logging()
+
+    try:
+        logging.info('ETL started...')
+
+        create_tables()
+
+        users = extract_users()
+
+        df = transform_users(users)
+
+        load_users(df)
+
+        logging.info('ETL finished successfully')
+
+    except requests.exceptions.Timeout:
+        logging.error('API timeout')
+
+    except requests.exceptions.ConnectionError:
+        logging.error('Connection error')
+
+    except Exception as e:
+        logging.exception('Unexpected error occurred during ETL pipeline:')
+
+if __name__ == '__main__':
+    main()
