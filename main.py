@@ -7,6 +7,7 @@ from database.queries import create_tables, get_max_user_id
 
 from etl.extract import extract_users
 from etl.transform import transform_users
+from etl.validate import validate_users
 from etl.load import load_users
 
 def main():
@@ -23,6 +24,8 @@ def main():
         users = extract_users(num_users=1000, start_id=max_id)
 
         df = transform_users(users)
+
+        df = validate_users(df)
 
         load_users(df)
 
