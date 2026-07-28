@@ -2,3 +2,6 @@
 .idea/
 .venv/
 __pycache__/
+airflow.cfg
+*.pid
+webserver_config.py
