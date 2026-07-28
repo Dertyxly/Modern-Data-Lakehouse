@@ -33,7 +33,7 @@ def user_sync_etl_pipeline():
 
     @task()
     def extract_task(run_id=None) -> str:
-        max_id = get_max_user_id()
+        max_id = get_max_user_id() or 0
         users = extract_users(num_users=5000, start_id=max_id)
 
         file_path = os.path.join(TMP_DIR, f"raw_users_{run_id}.json")
