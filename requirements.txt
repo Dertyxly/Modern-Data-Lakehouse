@@ -5,3 +5,4 @@ faker
 python-dotenv
 requests
 dbt-postgres
+dagster
