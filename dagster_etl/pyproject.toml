@@ -20,5 +20,5 @@ requires = ["hatchling>=1.19.0"]
 build-backend = "hatchling.build"
 
 [tool.dagster]
-module_name = "dagster_project.definitions"
-code_location_name = "dagster_project"
+module_name = "definitions"
+code_location_name = "dagster_etl"
