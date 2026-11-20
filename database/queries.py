@@ -1,11 +1,15 @@
 import logging
 from database.connection import engine
 from sqlalchemy import text
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+sql_path = BASE_DIR / 'sql' / 'create_tables.sql'
 
 def create_tables():
     logging.info('Checking and creating tables if needed...')
 
-    with open('sql/create_tables.sql', 'r', encoding='utf8') as file:
+    with open(sql_path, 'r', encoding='utf8') as file:
         sql_query = file.read()
 
     with engine.begin() as connection:
