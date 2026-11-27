@@ -1,5 +1,5 @@
 import logging
-from database.connection import engine
+from etl.database.connection import engine
 from sqlalchemy import text
 from pathlib import Path
 

@@ -1,12 +1,12 @@
 import pandas as pd
 from dagster import asset, AssetExecutionContext
 
-from config import init_logging
+from etl.config import init_logging
 from etl.extract import extract_users
 from etl.transform import transform_users
 from etl.validate import validate_users
 from etl.load import load_users
-from database.queries import create_tables, get_max_user_id
+from etl.database.queries import create_tables, get_max_user_id
 
 
 @asset(description="Сырые пользователи из Faker в виде pandas DataFrame")

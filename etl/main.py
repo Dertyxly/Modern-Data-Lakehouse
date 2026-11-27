@@ -1,9 +1,9 @@
 import logging
 import requests
 
-from config import init_logging
+from etl.config import init_logging
 
-from database.queries import create_tables, get_max_user_id
+from etl.database.queries import create_tables, get_max_user_id
 
 from etl.extract import extract_users
 from etl.transform import transform_users

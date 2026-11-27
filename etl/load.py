@@ -1,6 +1,6 @@
 import logging
 import pandas as pd
-from database.connection import engine
+from etl.database.connection import engine
 
 
 def load_users(df: pd.DataFrame, chunk_size: int = 250):

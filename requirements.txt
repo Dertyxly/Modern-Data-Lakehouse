@@ -4,5 +4,10 @@ psycopg2
 faker
 python-dotenv
 requests
-dbt-postgres
 dagster
+dagster-postgres
+dagster-webserver
+trino
+dbt-core
+dbt-trino
+dagster-dbt
