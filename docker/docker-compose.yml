@@ -1,0 +1,59 @@
+services:
+  s3mock:
+    image: adobe/s3mock:latest
+    container_name: s3mock_1
+    ports:
+      - "9000:9090"
+      - "9191:9191"
+    environment:
+      - COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS=${S3_BUCKET:-warehouse}
+      - COM_ADOBE_TESTING_S3MOCK_STORE_ROOT=/s3mockroot
+    volumes:
+      - s3mock_1_data:/s3mockroot
+
+  nessie:
+    image: ghcr.io/projectnessie/nessie:0.99.0
+    container_name: nessie_1
+    ports:
+      - "19120:19120"
+    environment:
+      - NESSIE_VERSION_STORE_TYPE=ROCKSDB
+      - NESSIE_VERSION_STORE_PERSIST_ROCKS_DATABASE_PATH=/home/nessie/data
+    volumes:
+      - ./nessie_1_data:/home/nessie/data
+    depends_on:
+      s3mock:
+        condition: service_started
+
+  trino:
+    image: trinodb/trino:450
+    container_name: trino_1
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./trino-config/config.properties:/etc/trino/config.properties:ro
+      - ./trino-config/iceberg.properties:/etc/trino/catalog/iceberg.properties:ro
+    depends_on:
+      - s3mock
+      - nessie
+
+  dagster-postgres:
+    image: postgres:16-alpine
+    container_name: dagster-postgres
+    ports:
+      - "5433:5432"
+    environment:
+      - POSTGRES_USER=${DAGSTER_PG_USER:-dagster}
+      - POSTGRES_PASSWORD=${DAGSTER_PG_PASSWORD:-dagster}
+      - POSTGRES_DB=${DAGSTER_PG_DB:-dagster_meta}
+    volumes:
+      - dagster_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DAGSTER_PG_USER:-dagster} -d ${DAGSTER_PG_DB:-dagster_meta}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  s3mock_1_data:
+  dagster_pg_data:
