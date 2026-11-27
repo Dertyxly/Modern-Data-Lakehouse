@@ -4,3 +4,11 @@
 __pycache__/
 docker/nessie_1_data
 variables.md
+dbt/logs
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+dbt/.user.yml
+.dagster_home/.nux
+.dagster_home/.telemetry
+.dagster_home/logs
