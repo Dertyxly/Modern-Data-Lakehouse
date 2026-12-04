@@ -1,44 +1,25 @@
 import logging
-import requests
+import uuid
 
-from etl.config import init_logging
+from extract import generate_raw_orders
+from load import load_raw_json_to_bronze
 
-from etl.database.queries import create_tables, get_max_user_id
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s"
+)
 
-from etl.extract import extract_users
-from etl.transform import transform_users
-from etl.validate import validate_users
-from etl.load import load_users
 
-def main():
-    init_logging()
+def run_bronze_ingestion(num_records: int = 15000) -> str:
+  """Запускает связку extract -> load и возвращает batch_id прогона."""
+  batch_id = uuid.uuid4().hex[:8]
+  logging.info(f"Starting ingestion batch_id={batch_id}...")
 
-    try:
-        logging.info('ETL started...')
+  raw_records = generate_raw_orders(num_records=num_records)
+  load_raw_json_to_bronze(records=raw_records, batch_id=batch_id)
 
-        create_tables()
+  logging.info(f"Finished ingestion batch_id={batch_id}.")
+  return batch_id
 
-        max_id = get_max_user_id()
-        logging.info(f'Current maximum ID in database: {max_id}')
 
-        users = extract_users(num_users=10000, start_id=max_id)
-
-        df = transform_users(users)
-
-        df = validate_users(df)
-
-        load_users(df, chunk_size=1000)
-
-        logging.info('ETL finished successfully')
-
-    except requests.exceptions.Timeout:
-        logging.error('API timeout')
-
-    except requests.exceptions.ConnectionError:
-        logging.error('Connection error')
-
-    except Exception as e:
-        logging.exception('Unexpected error occurred during ETL pipeline:')
-
-if __name__ == '__main__':
-    main()
+if __name__ == "__main__":
+  run_bronze_ingestion(num_records=15000)

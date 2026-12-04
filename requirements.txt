@@ -11,3 +11,5 @@ trino
 dbt-core
 dbt-trino
 dagster-dbt
+pyarrow
+boto3

@@ -12,3 +12,4 @@ dbt/.user.yml
 .dagster_home/.nux
 .dagster_home/.telemetry
 .dagster_home/logs
+etl/tmp_preview
