@@ -1,21 +1,249 @@
-
 version: 2
-#
-#models:
-#  - name: my_first_dbt_model
-#    description: "A starter dbt model"
-#    columns:
-#      - name: id
-#        description: "The primary key for this table"
-#        data_tests:
-#          - unique
-#          - not_null
-#
-#  - name: my_second_dbt_model
-#    description: "A starter dbt model"
-#    columns:
-#      - name: id
-#        description: "The primary key for this table"
-#        data_tests:
-#          - unique
-#          - not_null
+
+models:
+# =========================================================================
+# STAGING
+# =========================================================================
+  - name: stg_orders
+    description: Распакованный из raw_payload слой заказов.
+    columns:
+      - name: order_id
+        data_type: varchar
+        tests:
+          - not_null
+      - name: created_at
+        data_type: timestamp(6) with time zone
+        tests:
+          - not_null
+      - name: updated_at
+        data_type: timestamp(6) with time zone
+      - name: status
+        data_type: varchar
+      - name: payment_method
+        data_type: varchar
+      - name: currency
+        data_type: varchar
+      - name: product_category
+        data_type: varchar
+      - name: quantity
+        data_type: bigint
+      - name: unit_price
+        data_type: double
+      - name: discount_pct
+        data_type: bigint
+      - name: user_id
+        data_type: bigint
+      - name: user_full_name
+        data_type: varchar
+      - name: user_email
+        data_type: varchar
+      - name: user_country
+        data_type: varchar
+      - name: user_city
+        data_type: varchar
+      - name: user_signup_at
+        data_type: timestamp(6) with time zone
+      - name: user_acquisition_channel
+        data_type: varchar
+      - name: _ingested_at
+        data_type: varchar
+        tests:
+          - not_null
+      - name: _batch_id
+        data_type: varchar
+        tests:
+          - not_null
+
+# =========================================================================
+# SILVER
+# =========================================================================
+
+  - name: slv_orders
+    description: Очищенная и дедуплицированная сущность заказа (одна строка на order_id).
+    columns:
+      - name: order_id
+        data_type: varchar
+        tests:
+          - unique
+          - not_null
+      - name: created_at
+        data_type: timestamp(6) with time zone
+        tests:
+          - not_null
+      - name: updated_at
+        data_type: timestamp(6) with time zone
+      - name: status
+        data_type: varchar
+      - name: payment_method
+        data_type: varchar
+      - name: currency
+        data_type: varchar
+      - name: product_category
+        data_type: varchar
+      - name: quantity
+        data_type: bigint
+      - name: unit_price
+        data_type: double
+      - name: discount_pct
+        data_type: bigint
+      - name: user_id
+        data_type: bigint
+      - name: user_full_name
+        data_type: varchar
+      - name: user_email
+        data_type: varchar
+      - name: user_country
+        data_type: varchar
+      - name: user_city
+        data_type: varchar
+      - name: user_signup_at
+        data_type: timestamp(6) with time zone
+      - name: user_acquisition_channel
+        data_type: varchar
+      - name: _ingested_at
+        data_type: varchar
+        tests:
+          - not_null
+      - name: _batch_id
+        data_type: varchar
+        tests:
+          - not_null
+
+# =========================================================================
+# GOLD
+# =========================================================================
+
+  - name: gld_orders_daily
+    description: Дневная витрина заказов и выручки по разрезам статуса, валюты, категории, страны и канала.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: order_date
+        data_type: date
+        tests:
+          - not_null
+      - name: status
+        data_type: varchar
+      - name: currency
+        data_type: varchar
+      - name: product_category
+        data_type: varchar
+      - name: user_country
+        data_type: varchar
+        tests:
+          - not_null
+      - name: user_acquisition_channel
+        data_type: varchar
+        tests:
+          - not_null
+      - name: orders_count
+        data_type: bigint
+        tests:
+          - not_null
+      - name: unique_buyers_count
+        data_type: bigint
+        tests:
+          - not_null
+      - name: total_units
+        data_type: bigint
+        tests:
+          - not_null
+      - name: gross_revenue
+        data_type: double
+        tests:
+          - not_null
+      - name: net_revenue
+        data_type: double
+        tests:
+          - not_null
+      - name: avg_order_value
+        data_type: double
+
+  - name: gld_orders_rolling_metrics
+    description: Дневные метрики по валютам с DoD, скользящим окном 7 дней и накопительным итогом MTD.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: order_date
+        data_type: date
+        tests:
+          - not_null
+      - name: currency
+        data_type: varchar
+        tests:
+          - not_null
+      - name: orders_count
+        data_type: bigint
+        tests:
+          - not_null
+      - name: unique_buyers
+        data_type: bigint
+        tests:
+          - not_null
+      - name: net_revenue
+        data_type: double
+        tests:
+          - not_null
+      - name: prev_day_revenue
+        data_type: double
+      - name: dod_revenue_change_pct
+        data_type: double
+      - name: rolling_7d_revenue
+        data_type: double
+        tests:
+          - not_null
+      - name: rolling_7d_avg_revenue
+        data_type: double
+        tests:
+          - not_null
+      - name: mtd_cumulative_revenue
+        data_type: double
+        tests:
+          - not_null
+
+  - name: gld_user_cohorts
+    description: Когортная витрина по месяцу регистрации, каналу привлечения, валюте и месяцу активности.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: cohort_month
+        data_type: date
+        tests:
+          - not_null
+      - name: acquisition_channel
+        data_type: varchar
+        tests:
+          - not_null
+      - name: currency
+        data_type: varchar
+        tests:
+          - not_null
+      - name: cohort_size
+        data_type: bigint
+        tests:
+          - not_null
+      - name: months_since_signup
+        data_type: bigint
+        tests:
+          - not_null
+      - name: active_users
+        data_type: bigint
+        tests:
+          - not_null
+      - name: retention_rate_pct
+        data_type: double
+        tests:
+          - not_null
+      - name: orders_count
+        data_type: bigint
+        tests:
+          - not_null
+      - name: cohort_revenue
+        data_type: double
+        tests:
+          - not_null
+      - name: revenue_per_cohort_user
+        data_type: double
