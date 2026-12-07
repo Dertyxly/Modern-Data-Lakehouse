@@ -6,7 +6,12 @@
     alias='slv_orders',
     incremental_strategy='merge',
     unique_key='order_id',
-    on_schema_change='fail'
+    on_schema_change='fail',
+    properties={
+      "format": "'PARQUET'",
+      "partitioning": "ARRAY['month(created_at)']",
+      "sorted_by": "ARRAY['order_id', 'updated_at']"
+    }
   )
 }}
 
@@ -36,7 +41,7 @@ WITH source_data AS (
       AND TRIM(order_id) <> ''
     {% if is_incremental() %}
       AND COALESCE(updated_at, created_at) >= (
-          SELECT COALESCE(MAX(updated_at), TIMESTAMP '1970-01-01 00:00:00+00:00') - INTERVAL '1' HOUR
+          SELECT COALESCE(MAX(updated_at), TIMESTAMP '1970-01-01 00:00:00+00:00') - INTERVAL '365' DAY
           FROM {{ this }}
       )
     {% endif %}

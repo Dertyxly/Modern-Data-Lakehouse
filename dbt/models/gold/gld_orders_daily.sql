@@ -3,7 +3,11 @@
     materialized='table',
     database='iceberg',
     schema='gold',
-    alias='gld_orders_daily'
+    alias='gld_orders_daily',
+    properties={
+      "format": "'PARQUET'",
+      "sorted_by": "ARRAY['order_date', 'currency']"
+    }
   )
 }}
 

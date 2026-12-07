@@ -3,7 +3,11 @@
     materialized='table',
     database='iceberg',
     schema='gold',
-    alias='gld_user_cohorts'
+    alias='gld_user_cohorts',
+    properties={
+      "format": "'PARQUET'",
+      "sorted_by": "ARRAY['cohort_month', 'months_since_signup', 'currency']"
+    }
   )
 }}
 
