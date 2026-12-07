@@ -1,9 +1,14 @@
+from pathlib import Path
 import uuid
 
-from dagster import AssetExecutionContext, asset
+from dagster import AssetExecutionContext, AssetKey, asset
+from dagster_dbt import DagsterDbtTranslator, DbtCliResource, dbt_assets
 
 from etl.extract import generate_raw_orders
 from etl.load import load_raw_json_to_bronze
+
+DBT_PROJECT_DIR = Path(__file__).resolve().parent.parent / "dbt"
+DBT_MANIFEST_PATH = DBT_PROJECT_DIR / "target" / "manifest.json"
 
 
 @asset(
@@ -17,10 +22,9 @@ def raw_order_records(context: AssetExecutionContext) -> list[dict]:
 
 
 @asset(
+    key=AssetKey(["bronze", "br_orders"]),
     group_name="orders",
-    description=(
-        "Загружает нераспакованные JSON-записи в таблицу iceberg.orders.bronze."
-    ),
+    description="Загружает нераспакованные JSON-записи в таблицу iceberg.bronze.br_orders",
 )
 def iceberg_orders_bronze(
     context: AssetExecutionContext,
@@ -37,3 +41,14 @@ def iceberg_orders_bronze(
       f" (batch_id={batch_id})"
   )
   return inserted_count
+
+
+class CustomDbtTranslator(DagsterDbtTranslator):
+  def get_group_name(self, dbt_resource_props: dict) -> str | None:
+    return "orders"
+
+@dbt_assets(manifest=DBT_MANIFEST_PATH,
+            dagster_dbt_translator=CustomDbtTranslator()
+)
+def orders_dbt_assets(context: AssetExecutionContext, dbt: DbtCliResource):
+  yield from dbt.cli(["build"], context=context).stream()
