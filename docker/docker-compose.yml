@@ -93,6 +93,23 @@ services:
       trino:
         condition: service_started
 
+  api:
+    build:
+      context: ../api
+      dockerfile: Dockerfile
+    container_name: lakehouse-api
+    ports:
+      - "8000:8000"
+    environment:
+      TRINO_HOST: trino
+      TRINO_PORT: 8080
+      TRINO_USER: api_reader
+      TRINO_CATALOG: iceberg
+      TRINO_SCHEMA_NAME: gold
+    depends_on:
+      trino:
+        condition: service_started
+
 volumes:
   s3mock_1_data:
   dagster_pg_data:
