@@ -94,7 +94,7 @@
 ## 📁 Навигация по репозиторию
 
 ```text
-User_Sync_ETL_1/
+Modern-Data-Lakehouse/
 ├── .dagster_home/   # Конфигурация инстанса Dagster (dagster.yaml -> Postgres)
 ├── api/             # REST API сервис (FastAPI) поверх витрин Gold-слоя
 ├── dagster_etl/     # Оркестрация: ассеты загрузки, интеграция с dbt, джобы обслуживания Iceberg
@@ -135,7 +135,7 @@ User_Sync_ETL_1/
 ### 1. Клонирование и настройка окружения
 ```bash
 git clone https://github.com/Dertyxly/Modern-Data-Lakehouse.git
-cd User_Sync_ETL_1
+cd Modern-Data-Lakehouse
 cp .env_example .env
 ```
 
