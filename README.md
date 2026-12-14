@@ -130,11 +130,11 @@ User_Sync_ETL_1/
 
 ## Быстрый запуск
 
-Все команды выполняются из **корня репозитория** (`User_Sync_ETL_1/`).
+Все команды выполняются из **корня репозитория** (`Modern-Data-Lakehouse/`).
 
 ### 1. Клонирование и настройка окружения
 ```bash
-git clone https://github.com/Dertyxly/User_Sync_ETL_1.git
+git clone https://github.com/Dertyxly/Modern-Data-Lakehouse.git
 cd User_Sync_ETL_1
 cp .env_example .env
 ```
